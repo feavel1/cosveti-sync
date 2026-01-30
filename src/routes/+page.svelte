@@ -9,7 +9,7 @@
 	const convex: ConvexClient = useConvexClient();
 
 	const { isSyncEnabled, extension, isLoading, initialContent, create } = $derived(
-		useTiptapSync(convex, api.tiptapSyncSvelte, 'test-doc-id')
+		useTiptapSync(convex, api.tiptapSync, 'test-doc-id')
 	);
 
 	let editor = $state<Editor>();

@@ -8,7 +8,7 @@
  * @module
  */
 
-import type * as tiptapSyncSvelte from "../tiptapSyncSvelte.js";
+import type * as tiptapSync from "../tiptapSync.js";
 
 import type {
   ApiFromModules,
@@ -17,7 +17,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  tiptapSyncSvelte: typeof tiptapSyncSvelte;
+  tiptapSync: typeof tiptapSync;
 }>;
 
 /**
@@ -47,7 +47,7 @@ export declare const internal: FilterApi<
 >;
 
 export declare const components: {
-  tiptapSyncSvelte: {
+  tiptapSync: {
     lib: {
       deleteDocument: FunctionReference<
         "mutation",

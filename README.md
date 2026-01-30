@@ -1,6 +1,7 @@
 # cosveti-sync
 
 Real-time collaborative editing for TipTap in Svelte with Convex synchronization.
+
 Translated to svelte from [React version](https://github.com/get-convex/prosemirror-sync)
 
 ## Features
@@ -40,36 +41,36 @@ This package has the following peer dependencies that you'll also need to instal
 
 ## Basic Setup
 
-### 1. Convex Backend Configuration
-
-First, set up the backend API in your Convex project. Create a file like `convex/tiptapSync.ts`:
-
-```typescript
-import { TiptapSyncSvelte } from '../lib/client/index.js';
-import { components } from './_generated/api.js';
-
-const tiptapSyncSvelte = new TiptapSyncSvelte(components.tiptapSyncSvelte);
-export const { getSnapshot, submitSnapshot, latestVersion, getSteps, submitSteps } =
-	tiptapSyncSvelte.syncApi();
-
-```
-
-### 2. Convex Config 
+### 1. Convex Config 
 
 First, set up the backend API in your Convex project. Create a file like `convex/convex.config.ts`:
 
 ```typescript
 import { defineApp } from 'convex/server';
 
-import tiptapSyncSvelte from '../lib/component/convex.config.js';
+import tiptapSync from '../lib/component/convex.config.js';
 
 const app = defineApp();
 
-app.use(tiptapSyncSvelte);
+app.use(tiptapSync);
 
 export default app;
 ```
+### 2. Convex Backend Configuration
 
+First, set up the backend API in your Convex project. Create a file like `convex/tiptapSync.ts`:
+
+```typescript
+import { TiptapSyncClient } from '../lib/client/index.js';
+import { components } from './_generated/api.js';
+
+const tiptapSync = new TiptapSyncClient(components.tiptapSync);
+
+export const { getSnapshot, submitSnapshot, latestVersion, getSteps, submitSteps } =
+	tiptapSync.syncApi();
+
+
+```
 
 
 ## API Documentation

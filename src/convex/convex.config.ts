@@ -1,9 +1,9 @@
 import { defineApp } from 'convex/server';
 
-import { tiptapSyncConfig } from '../lib/component/convex.config.js';
+import tiptapSync from '../lib/component/convex.config.js';
 
 const app = defineApp();
 
-app.use(tiptapSyncConfig);
+app.use(tiptapSync);
 
 export default app;

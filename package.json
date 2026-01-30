@@ -1,7 +1,7 @@
 {
 	"name": "cosveti-sync",
 	"description": "A convex component for syncing tiptap in a svelte project",
-	"version": "0.0.3",
+	"version": "0.0.5",
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build && npm run prepack",
@@ -27,9 +27,22 @@
 	"types": "./dist/index.d.ts",
 	"type": "module",
 	"exports": {
+		"./package.json": "./package.json",
 		".": {
-			"types": "./dist/index.d.ts",
-			"svelte": "./dist/index.js"
+			"types": "./dist/client/index.d.ts",
+			"default": "./dist/client/index.js"
+		},
+		"./tiptap": {
+			"types": "./dist/tiptap/index.d.ts",
+			"default": "./dist/tiptap/index.js"
+		},
+		"./convex.config": {
+			"types": "./dist/component/convex.config.d.ts",
+			"default": "./dist/component/convex.config.js"
+		},
+		"./convex.config.js": {
+			"types": "./dist/component/convex.config.d.ts",
+			"default": "./dist/component/convex.config.js"
 		}
 	},
 	"peerDependencies": {
