@@ -37,7 +37,7 @@ export function syncExtension(
 	let unsubscribe: (() => void) | undefined; // Changed to use onUpdate from convex/browser instead of convex/react
 
 	async function trySync(editor: Editor) {
-		console.log('Called trySync');
+		// console.log('Called trySync');
 		if (serverVersion === undefined) {
 			return;
 		}

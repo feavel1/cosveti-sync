@@ -5,13 +5,11 @@
 	import { useConvexClient } from 'convex-svelte';
 	import Editor from './Editor.svelte';
 
-	// I left the convex client setup outside of the package because
-	// some might not be using the convex-svelte package to setup their client.
-
+	// This is if you have used convex-svelte pakage in +layout.svelte to setup the client
 	const convex: ConvexClient = useConvexClient();
 
 	const { isSyncEnabled, extension, isLoading, initialContent, create } = $derived(
-		useTiptapSync(api.tiptapSyncSvelte, 'test-doc-id')
+		useTiptapSync(convex, api.tiptapSyncSvelte, 'test-doc-id')
 	);
 
 	let editor = $state<Editor>();

@@ -5,18 +5,21 @@ import { derived, writable, type Writable } from 'svelte/store';
 import { syncExtension } from './syncExtension.js';
 import type { SyncApi } from '../client/index.js';
 import type { JSONContent } from '@tiptap/core';
-import type { OptimisticLocalStore } from 'convex/browser';
-import { useConvexClient } from 'convex-svelte';
-import { BROWSER } from 'esm-env';
+import type { ConvexClient, OptimisticLocalStore } from 'convex/browser';
+// import { useConvexClient } from 'convex-svelte';
 
 export const MAX_STEPS_SYNC = 10;
 export const SNAPSHOT_DEBOUNCE_MS = 1000;
 
-export function useTiptapSync(syncApi: SyncApi, id: string, opts?: UseSyncOptions) {
+export function useTiptapSync(
+	convex: ConvexClient,
+	syncApi: SyncApi,
+	id: string,
+	opts?: UseSyncOptions
+) {
 	// console.log('Use tiptap sync with document id: ' + id);
-	const convex = useConvexClient();
-	console.log(convex);
-	const initialStateStore = createInitialStateStore(syncApi, id);
+	// const convex = useConvexClient();
+	const initialStateStore = createInitialStateStore(convex, syncApi, id);
 
 	const isSyncEnabled = writable(true);
 
@@ -58,7 +61,7 @@ export function useTiptapSync(syncApi: SyncApi, id: string, opts?: UseSyncOption
 
 	const state = derived([initialStateStore], ([$initialState]) => {
 		if ($initialState.loading) {
-			console.log('$initialState.loading');
+			// console.log('$initialState.loading');
 			return {
 				isLoading: true,
 				initialContent: null,
@@ -92,10 +95,13 @@ export function useTiptapSync(syncApi: SyncApi, id: string, opts?: UseSyncOption
 }
 
 export function createInitialStateStore(
+	convex: ConvexClient,
 	syncApi: SyncApi,
 	id: string,
 	cacheKeyPrefix?: string
 ): Writable<InitialState & { loading: boolean }> {
+	// const convex = useConvexClient();
+
 	const store = writable<{
 		loading: boolean;
 		initialContent: Content | null;
@@ -104,8 +110,6 @@ export function createInitialStateStore(
 		loading: true,
 		initialContent: null
 	});
-
-	const convex = useConvexClient();
 
 	// Try cached state first (will return immediately)
 	const cachedState = getCachedState(id, cacheKeyPrefix);
@@ -123,34 +127,63 @@ export function createInitialStateStore(
 
 	const queryArgs = { id };
 
-	// convex.query(syncApi.getSnapshot, queryArgs).then((result) => {
-	// 	console.log('Snapshot received: ', result);
+	convex
+		.query(syncApi.getSnapshot, queryArgs)
+		.then((result) => {
+			// Handle missing document case
+			if (!result) {
+				store.set({ loading: false, initialContent: null });
+				return;
+			}
 
-	// 	if (!result) {
-	// 		console.log('Document doesnt exist on server');
-	// 		store.set({
-	// 			loading: false,
-	// 			initialContent: null
-	// 		});
-	// 		return;
-	// 	}
+			const { content, version } = result;
 
-	// 	const { content, version } = result;
+			// Handle explicit null content
+			if (content === null) {
+				store.set({ loading: false, initialContent: null });
+				return;
+			}
 
-	// 	if (content === null) {
-	// 		store.set({
-	// 			loading: false,
-	// 			initialContent: null
-	// 		});
-	// 	} else {
-	// 		const parsedContent = JSON.parse(content) as Content;
-	// 		store.set({
-	// 			loading: false,
-	// 			initialContent: parsedContent,
-	// 			initialVersion: version
-	// 		});
-	// 	}
-	// });
+			// Validate content type before parsing
+			if (typeof content !== 'string') {
+				const errorMsg = `Invalid content type received: ${typeof content}`;
+				console.error(errorMsg, { content, version });
+				throw new Error(errorMsg); // Propagate to catch block for unified error handling
+			}
+
+			try {
+				// Safely parse and validate structure
+				const parsedContent = JSON.parse(content) as unknown;
+
+				// Optional: Add runtime type validation here if Content has specific structure
+				// if (!isValidContent(parsedContent)) throw new Error('Invalid content structure');
+
+				store.set({
+					loading: false,
+					initialContent: parsedContent as Content, // Assert only after validation
+					initialVersion: version
+				});
+			} catch (parseError) {
+				console.error('Content parsing failed:', parseError, { rawContent: content });
+				throw new Error(
+					`JSON parse error: ${parseError instanceof Error ? parseError.message : 'Unknown error'}`
+				);
+			}
+		})
+		.catch((error) => {
+			console.error('Snapshot load failed:', error);
+
+			// Unified error state update (covers query errors, type errors, parse errors)
+			store.set({
+				loading: false,
+				initialContent: null
+				// Optional: Add error tracking if your store supports it
+				// error: error instanceof Error ? error.message : 'Unknown snapshot error'
+			});
+
+			// Re-throw if caller needs to handle errors (remove if errors should be fully absorbed)
+			// throw error;
+		});
 
 	return store;
 }
