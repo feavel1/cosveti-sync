@@ -1,7 +1,7 @@
 {
 	"name": "cosveti-sync",
-	"description": "A convex component for syncing tiptap inside svelte",
-	"version": "0.0.1",
+	"description": "A convex component for syncing tiptap in a svelte project",
+	"version": "0.0.2",
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build && npm run prepack",
@@ -36,10 +36,10 @@
 		"@tiptap/pm": "^3.18.0",
 		"@tiptap/core": "^3.18.0",
 		"convex": "^1.10.0",
-		"svelte": "^5.0.0",
-		"convex-svelte": "^0.0.12"
+		"svelte": "^5.0.0"
 	},
 	"devDependencies": {
+		"convex-svelte": "^0.0.12",
 		"@eslint/compat": "^2.0.1",
 		"@eslint/js": "^9.39.2",
 		"@sveltejs/adapter-auto": "^7.0.0",
@@ -76,5 +76,6 @@
 	"dependencies": {
 		"@tiptap/extension-bubble-menu": "^3.18.0",
 		"@tiptap/starter-kit": "^3.18.0"
-	}
+	},
+	"license": "Apache-2.0"
 }

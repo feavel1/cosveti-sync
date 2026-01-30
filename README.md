@@ -1,65 +1,175 @@
-# Svelte library
+# cosveti-sync
 
-Everything you need to build a Svelte library, powered by [`sv`](https://npmjs.com/package/sv).
+Real-time collaborative editing for TipTap in Svelte with Convex synchronization.
+Translated to svelte from [React version](https://github.com/get-convex/prosemirror-sync)
 
-Read more about creating a library [in the docs](https://svelte.dev/docs/kit/packaging).
+## Features
 
-## Creating a project
+- Real-time synchronization for TipTap editors across multiple clients
+- Convex-powered backend for reliable data synchronization
+- Optimistic updates for smooth user experience
+- Client-side caching with localStorage fallback
+- Configurable sync options and error handling
+- Easy integration with SvelteKit projects
+- Support for pausing/resuming synchronization
+- Prosemirror collab protocol implementation
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Installation
 
-```sh
-# create a new project in the current directory
-npx sv create
+Install the package using your preferred package manager:
 
-# create a new project in my-app
-npx sv create my-app
+```bash
+# npm
+npm install cosveti-sync
+
+# yarn
+yarn add cosveti-sync
+
+# pnpm
+pnpm add cosveti-sync
+
+# bun
+bun install cosveti-sync
 ```
 
-To recreate this project with the same configuration:
+This package has the following peer dependencies that you'll also need to install:
+- `@tiptap/pm` (v3.18.0+)
+- `@tiptap/core` (v3.18.0+)
+- `convex` (v1.10.0+)
+- `svelte` (v5.0.0+)
 
-```sh
-# recreate this project
-bun x sv create --template library --types ts --add eslint vitest="usages:unit,component" prettier --install bun cosveti-sync
+## Basic Setup
+
+### 1. Convex Backend Configuration
+
+First, set up the backend API in your Convex project. Create a file like `convex/tiptapSync.ts`:
+
+```typescript
+import { TiptapSyncSvelte } from '../lib/client/index.js';
+import { components } from './_generated/api.js';
+
+const tiptapSyncSvelte = new TiptapSyncSvelte(components.tiptapSyncSvelte);
+export const { getSnapshot, submitSnapshot, latestVersion, getSteps, submitSteps } =
+	tiptapSyncSvelte.syncApi();
+
 ```
 
-## Developing
+### 2. Convex Config 
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+First, set up the backend API in your Convex project. Create a file like `convex/convex.config.ts`:
 
-```sh
-npm run dev
+```typescript
+import { defineApp } from 'convex/server';
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+import tiptapSyncSvelte from '../lib/component/convex.config.js';
+
+const app = defineApp();
+
+app.use(tiptapSyncSvelte);
+
+export default app;
 ```
 
-Everything inside `src/lib` is part of your library, everything inside `src/routes` can be used as a showcase or preview app.
 
-## Building
 
-To build your library:
+## API Documentation
 
-```sh
-npm pack
+### `useTiptapSync()`
+
+The main hook for enabling real-time synchronization.
+
+#### Parameters
+
+- `convex`: Convex client instance
+- `syncApi`: The sync API object from your Convex backend
+- `id`: Unique identifier for the document
+- `opts` (optional): Options object with the following properties:
+  - `onSyncError`: Callback function for handling synchronization errors
+  - `snapshotDebounceMs`: Debounce time for snapshot submissions (default: 1000ms)
+  - `debug`: Enable debug logging (default: false)
+
+#### Returns
+
+- `isSyncEnabled`: Svelte store for controlling sync enable/disable state
+- `isLoading`: Svelte store indicating if the initial content is loading
+- `initialContent`: Svelte store with the initial document content
+- `extension`: TipTap extension to add to your editor
+- `create`: Function to create a new document with initial content
+
+## Configuration Options
+
+### Sync Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `onSyncError` | `(error: Error) => void` | `undefined` | Callback for handling synchronization errors |
+| `snapshotDebounceMs` | `number` | `1000` | Debounce time in milliseconds for submitting snapshots |
+| `debug` | `boolean` | `false` | Enable debug logging to console |
+
+### Backend API Options
+
+When creating the sync API in Convex, you can configure:
+
+- `checkRead`: Function to check read permissions
+- `checkWrite`: Function to check write permissions
+- `onSnapshot`: Callback when new snapshots are available
+- `pruneSnapshots`: Whether to prune old snapshots (default: true)
+
+## Example Usage in Svelte
+
+Here's a complete example showing how to integrate the library:
+
+```svelte
+<script lang="ts">
+	import { useTiptapSync } from '$lib/index.js';
+	import { api } from '$convex/_generated/api.js';
+	import type { ConvexClient } from 'convex/browser';
+	import { useConvexClient } from 'convex-svelte';
+	import Editor from './Editor.svelte';
+
+	// This is if you have used convex-svelte pakage in +layout.svelte to setup the client
+	const convex: ConvexClient = useConvexClient();
+
+	const { isSyncEnabled, extension, isLoading, initialContent, create } = $derived(
+		useTiptapSync(convex, api.tiptapSyncSvelte, 'test-doc-id')
+	);
+
+	let editor = $state<Editor>();
+</script>
+
+{#if $isLoading}
+	Loading...
+{:else if !$initialContent}
+	<button
+		onclick={() => {
+			create({ type: 'doc', content: [] });
+		}}
+		>Create doc
+	</button>
+{:else if $extension != undefined}
+	<div class="py-4 text-center text-xl font-bold">
+		Shadcn Example
+		<button
+			onclick={() => {
+				isSyncEnabled.update((n) => !n);
+				console.log($isSyncEnabled);
+			}}
+		>
+			{#if $isSyncEnabled}Pause Sync{:else}Resume Sync{/if}
+		</button>
+		<div class="z-50 mt-12 size-full w-screen rounded-md border border-dashed bg-background">
+			<Editor
+				class="h-120 max-h-screen overflow-y-scroll pr-2 pl-6"
+				additionalExtensions={$extension}
+				content={$initialContent}
+				bind:editor
+			/>
+		</div>
+	</div>
+{/if}
+
 ```
 
-To create a production version of your showcase app:
+## License
 
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
-
-## Publishing
-
-Go into the `package.json` and give your package the desired name through the `"name"` option. Also consider adding a `"license"` field and point it to a `LICENSE` file which you can create from a template (one popular option is the [MIT license](https://opensource.org/license/mit/)).
-
-To publish your library to [npm](https://www.npmjs.com):
-
-```sh
-npm publish
-```
+Apache-2.0
