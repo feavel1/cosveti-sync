@@ -13,7 +13,7 @@ import { Schema, Node } from '@tiptap/pm/model';
 import { Step, Transform } from '@tiptap/pm/transform';
 
 export type SyncApi = ApiFromModules<{
-	sync: ReturnType<TiptapSyncSvelte['syncApi']>;
+	sync: ReturnType<TiptapSyncClient['syncApi']>;
 }>['sync'];
 
 // e.g. `ctx` from a Convex mutation or action.
@@ -22,7 +22,7 @@ export type RunMutationCtx = {
 	runQuery: GenericQueryCtx<GenericDataModel>['runQuery'];
 };
 
-export class TiptapSyncSvelte<Id extends string = string> {
+export class TiptapSyncClient<Id extends string = string> {
 	/**
 	 * Backend API for the ProsemirrorSync component.
 	 * Responsible for exposing the `sync` API to the client, and having
