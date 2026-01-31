@@ -48,7 +48,7 @@ First, set up the backend API in your Convex project. Create a file like `convex
 ```typescript
 import { defineApp } from 'convex/server';
 
-import tiptapSync from '../lib/component/convex.config.js';
+import tiptapSync from 'cosveti-sync/convex.config.js';
 
 const app = defineApp();
 
@@ -61,7 +61,7 @@ export default app;
 First, set up the backend API in your Convex project. Create a file like `convex/tiptapSync.ts`:
 
 ```typescript
-import { TiptapSyncClient } from '../lib/client/index.js';
+import { TiptapSyncClient } from 'cosveti-sync';
 import { components } from './_generated/api.js';
 
 const tiptapSync = new TiptapSyncClient(components.tiptapSync);
@@ -122,7 +122,7 @@ Here's a complete example showing how to integrate the library:
 
 ```svelte
 <script lang="ts">
-	import { useTiptapSync } from '$lib/index.js';
+	import { useTiptapSync } from 'cosveti-sync/tiptap';
 	import { api } from '$convex/_generated/api.js';
 	import type { ConvexClient } from 'convex/browser';
 	import { useConvexClient } from 'convex-svelte';

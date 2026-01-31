@@ -1,7 +1,8 @@
 {
 	"name": "cosveti-sync",
 	"description": "A convex component for syncing tiptap in a svelte project",
-	"version": "0.0.5",
+	"homepage": "https://github.com/feavel1/cosveti-sync",
+	"version": "0.0.7",
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build && npm run prepack",
